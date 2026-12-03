@@ -138,7 +138,10 @@ namespace
         const cv::Vec3d rvec{ 0, 0, 0 };
         cv::projectPoints(pointsToProject, rvec, tvec, cvCameraMatrix, cvDistCoeffs, projectedPoints);
 
-        return { projectedPoints.at(0), projectedPoints.at(1), projectedPoints.at(2), projectedPoints.at(3) };
+        return { .originPoint = projectedPoints.at(0),
+                 .xAxisPoint = projectedPoints.at(1),
+                 .yAxisPoint = projectedPoints.at(2),
+                 .zAxisPoint = projectedPoints.at(3) };
     }
 
     void

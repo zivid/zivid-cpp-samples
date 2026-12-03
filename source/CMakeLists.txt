@@ -26,6 +26,7 @@ option(USE_HALCON "Enable samples which depend on Halcon" OFF)
 option(USE_CUDA "Enable samples which depend on CUDA" OFF)
 option(USE_OPENCV_CUDA "Enable samples which depend on OpenCV CUDA extensions" OFF)
 option(USE_DLPACK "Enable samples which depend on DLPack headers" OFF)
+option(USE_C_API "Enable the C API library and the sample that uses it" ON)
 
 set(SAMPLES
     Applications/Basic/Visualization/CaptureAndVisualizeNormals
@@ -427,3 +428,7 @@ foreach(SAMPLE ${SAMPLES})
 endforeach()
 
 target_compile_definitions(ZividBenchmark PRIVATE OS_NAME=\"${CMAKE_SYSTEM_NAME}\")
+
+if(USE_C_API)
+    add_subdirectory(C_API)
+endif()

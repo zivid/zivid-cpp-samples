@@ -2,7 +2,8 @@
 Read frame info from the Zivid camera.
 
 The frame info consists of the version information for installed software at the time of capture,
-information about the system that captured the frame, and the time stamp of the capture.
+information about the system that captured the frame, the time stamp of the capture, the capture
+metrics, and whether any data was lost in transfer.
 
 */
 
@@ -45,11 +46,6 @@ int main()
                          .count()
                   << " ms" << std::endl;
 
-        std::cout << "Capture time:" << std::endl;
-        std::cout
-            << std::chrono::duration_cast<std::chrono::milliseconds>(frameInfo.metrics().captureTime().value()).count()
-            << " ms" << std::endl;
-
         std::cout << "Thermal throttling time:" << std::endl;
         std::cout << std::chrono::duration_cast<std::chrono::milliseconds>(frameInfo.metrics().throttlingTime().value())
                          .count()
@@ -66,6 +62,20 @@ int main()
         {
             std::cout << "Not available for this frame" << std::endl;
         }
+
+        std::cout << "Packet loss:" << std::endl;
+        std::cout << (frameInfo.diagnostics().packetLoss().value() ? "yes" : "no") << std::endl;
+
+        std::cout << "Kernel compute time:" << std::endl;
+        std::cout << std::chrono::duration_cast<std::chrono::milliseconds>(
+                         frameInfo.metrics().kernelComputeTime().value())
+                         .count()
+                  << " ms" << std::endl;
+
+        std::cout << "Capture time:" << std::endl;
+        std::cout
+            << std::chrono::duration_cast<std::chrono::milliseconds>(frameInfo.metrics().captureTime().value()).count()
+            << " ms" << std::endl;
     }
     catch(const std::exception &e)
     {

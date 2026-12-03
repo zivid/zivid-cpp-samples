@@ -76,7 +76,7 @@ namespace
         }
 
         auto subnet = localInterface.ipv4().subnets().at(0);
-        return { subnet.address().toString(), subnet.mask().toString() };
+        return { .address = subnet.address().toString(), .mask = subnet.mask().toString() };
     }
 
     void printHostSideEthernetLinkSpeed(const Zivid::Camera &camera)
@@ -152,7 +152,7 @@ int main(int argc, char **argv)
                 int nextIpAddressLastOctet = std::stoi(ipAddressOctets.back());
 
                 // Identifying the last octet of the new ip address for the current camera
-                if(localInterfaceIpToCameras.find(localInterfaceIpAddress) == localInterfaceIpToCameras.end())
+                if(!localInterfaceIpToCameras.contains(localInterfaceIpAddress))
                 {
                     nextIpAddressLastOctet += 1;
                 }
