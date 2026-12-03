@@ -147,7 +147,8 @@ from the camera can be used.
       - [CaptureFromFileCameraVis3D] - Capture point clouds, with color,
         with the Zivid file camera and visualize them.
       - [CaptureVis3D] - Capture point clouds, with color, from the
-        Zivid camera, and visualize it.
+        Zivid camera, and visualize the point cloud and the 2D color
+        image.
       - [CaptureWritePCLVis3D] - Capture point clouds, with color, from
         the Zivid camera, save it to PCD file format, and visualize it.
       - [ProjectImageStartAndStop] - Start the Image Projection and Stop

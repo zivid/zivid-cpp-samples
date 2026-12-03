@@ -2,8 +2,8 @@
 Use camera intrinsics to undistort a 2D image.
 
 The example will prompt the user for whether to capture an image (2D) or a point cloud (3D).
-In both instances it will operate on an BGRA image. However, in the 3D case it will extract
-the BGRA image from the point cloud. The 2D variant is faster.
+In the 2D case it gets a BGR image directly. In the 3D case it extracts a BGRA image from the
+point cloud and converts it to BGR. The 2D variant is faster.
 
 Note: This example uses experimental SDK features, which may be modified, moved, or deleted in the future without notice.
 
@@ -82,16 +82,19 @@ namespace
         std::cout << "Capturing 2D frame" << std::endl;
         const auto frame2D = camera.capture2D(settings);
 
-        std::cout << "Getting RGBA image" << std::endl;
-        const auto image = frame2D.imageBGRA_SRGB();
-
-        std::cout << "Converting to OpenCV BGR image" << std::endl;
+        std::cout << "Getting BGR image" << std::endl;
+        const auto image = frame2D.imageBGR_SRGB();
+        const cv::Mat
+            bgr(image.height(),
+                image.width(),
+                CV_8UC3, // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+                const_cast<void *>(static_cast<const void *>(image.data())));
 
         const auto imageFile = "Image.png";
         std::cout << "Saving 2D color image to file: " << imageFile << std::endl;
         image.save(imageFile);
 
-        return imageToBGR(image);
+        return bgr.clone();
     }
 
     std::string getInput()

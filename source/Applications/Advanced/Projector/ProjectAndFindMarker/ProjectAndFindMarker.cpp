@@ -58,20 +58,18 @@ namespace
 
     cv::Mat cvMatFromFrame2D(const Zivid::Frame2D &frame2D)
     {
-        const auto image = frame2D.imageRGBA_SRGB();
+        const auto image = frame2D.imageBGR_SRGB();
 
         // The cast for image.data() is required because the cv::Mat constructor requires non-const void *.
         // It does not actually mutate the data, it only adds an OpenCV header to the matrix. We then protect
         // our own instance with const.
-        const cv::Mat rgbaMat(
-            image.height(),
-            image.width(),
-            CV_8UC4, // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
-            const_cast<void *>(static_cast<const void *>(image.data())));
-        cv::Mat bgr;
-        cv::cvtColor(rgbaMat, bgr, cv::COLOR_RGBA2BGR);
+        const cv::Mat
+            bgr(image.height(),
+                image.width(),
+                CV_8UC3, // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+                const_cast<void *>(static_cast<const void *>(image.data())));
 
-        return bgr;
+        return bgr.clone();
     }
 
     cv::Mat croppedGrayFloatImage(const cv::Mat &bgr, int cropRows)

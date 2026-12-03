@@ -14,7 +14,7 @@ https://support.zivid.com/en/latest/camera/academy/applications/downsampling.htm
 
 namespace
 {
-    void visualizePointCloud(const Zivid::PointCloud &pointCloud)
+    Zivid::Visualization::Visualizer::ViewState visualizePointCloud(const Zivid::PointCloud &pointCloud)
     {
         std::cout << "Setting up visualization" << std::endl;
         Zivid::Visualization::Visualizer visualizer;
@@ -23,6 +23,24 @@ namespace
         visualizer.showMaximized();
         visualizer.show(pointCloud);
         visualizer.resetToFit();
+
+        std::cout << "Running visualizer. Blocking until window closes." << std::endl;
+        visualizer.run();
+
+        return visualizer.viewState();
+    }
+
+    void visualizePointCloudFromView(
+        const Zivid::PointCloud &pointCloud,
+        const Zivid::Visualization::Visualizer::ViewState &viewState)
+    {
+        std::cout << "Setting up visualization" << std::endl;
+        Zivid::Visualization::Visualizer visualizer;
+
+        std::cout << "Visualizing point cloud from the same view" << std::endl;
+        visualizer.showMaximized();
+        visualizer.show(pointCloud);
+        visualizer.setViewState(viewState);
 
         std::cout << "Running visualizer. Blocking until window closes." << std::endl;
         visualizer.run();
@@ -45,7 +63,7 @@ int main()
 
         std::cout << "Size of point cloud before downsampling: " << pointCloud.size() << " data points" << std::endl;
 
-        visualizePointCloud(pointCloud);
+        const auto viewState = visualizePointCloud(pointCloud);
 
         std::cout << "Downsampling point cloud" << std::endl;
         std::cout << "This does not modify the current point cloud but returns" << std::endl;
@@ -61,7 +79,7 @@ int main()
 
         std::cout << "Size of point cloud after downsampling: " << pointCloud.size() << " data points" << std::endl;
 
-        visualizePointCloud(pointCloud);
+        visualizePointCloudFromView(pointCloud, viewState);
     }
 
     catch(const std::exception &e)

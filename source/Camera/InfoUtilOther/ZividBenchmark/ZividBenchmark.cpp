@@ -156,7 +156,7 @@ namespace
 
     Duration computeMedianDuration(std::vector<Duration> durations)
     {
-        std::sort(durations.begin(), durations.end());
+        std::ranges::sort(durations);
         if(durations.size() % 2 == 0)
         {
             return (durations.at(durations.size() / 2 - 1) + durations.at(durations.size() / 2)) / 2;
@@ -542,8 +542,7 @@ namespace
         for(const auto &entry : std::filesystem::directory_iterator{ directory })
         {
             const auto name = entry.path().filename().string();
-            const auto isOurLog = name.rfind("Zivid-", 0) == 0 && name.size() > suffix.size()
-                                  && name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0;
+            const auto isOurLog = name.starts_with("Zivid-") && name.size() > suffix.size() && name.ends_with(suffix);
             if(!isOurLog)
             {
                 continue;
@@ -691,7 +690,7 @@ namespace
         const auto before = SteadyClock::now();
         const auto frame = camera.capture2D(settings);
         const auto after = SteadyClock::now();
-        return { frame, (after - before) };
+        return { .frame = frame, .captureTime = (after - before) };
     }
 
     FrameAndCaptureTime<Zivid::Frame> captureAndMeasure3D(Zivid::Camera &camera, const Zivid::Settings &settings)
@@ -699,7 +698,7 @@ namespace
         const auto before = SteadyClock::now();
         const auto frame = camera.capture3D(settings);
         const auto after = SteadyClock::now();
-        return { frame, (after - before) };
+        return { .frame = frame, .captureTime = (after - before) };
     }
 
     template<typename T>
@@ -1238,10 +1237,7 @@ namespace
     bool isAmbientLightVariant(const std::string &stem)
     {
         const std::array<std::string, 2> endings{ "_50Hz", "_60Hz" };
-        return std::any_of(endings.begin(), endings.end(), [&stem](const std::string &ending) {
-            return stem.size() >= ending.size()
-                   && stem.compare(stem.size() - ending.size(), ending.size(), ending) == 0;
-        });
+        return std::ranges::any_of(endings, [&stem](const std::string &ending) { return stem.ends_with(ending); });
     }
 
     std::vector<std::filesystem::path> findInstalledPresets(const Zivid::Camera &camera, const bool allAmbientVariants)
@@ -1260,7 +1256,7 @@ namespace
         for(const auto &entry : std::filesystem::directory_iterator{ settingsDirectory })
         {
             const auto name = entry.path().filename().string();
-            if(entry.path().extension() != ".yml" || name.rfind(token + "_", 0) != 0)
+            if(entry.path().extension() != ".yml" || !name.starts_with(token + "_"))
             {
                 continue;
             }
@@ -1276,7 +1272,7 @@ namespace
                 + ". The sample data may predate this camera model - pass a directory of settings files to "
                   "--presets instead.");
         }
-        std::sort(presets.begin(), presets.end());
+        std::ranges::sort(presets);
         return presets;
     }
 
@@ -1305,7 +1301,7 @@ namespace
         {
             throw std::runtime_error("No .yml settings files found in " + settingsDirectory);
         }
-        std::sort(files.begin(), files.end());
+        std::ranges::sort(files);
         return files;
     }
 

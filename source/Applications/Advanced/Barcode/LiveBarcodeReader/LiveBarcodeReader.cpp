@@ -140,9 +140,9 @@ int main()
         while(true)
         {
             const auto frame2d = camera.capture2D(settings2d);
-            const auto sourceImage = frame2d.imageBGRA_SRGB();
+            const auto sourceImage = frame2d.imageBGR_SRGB();
             auto imageDataPointer = const_cast<void *>(static_cast<const void *>(sourceImage.data()));
-            cv::Mat image = cv::Mat(sourceImage.height(), sourceImage.width(), CV_8UC4, imageDataPointer).clone();
+            cv::Mat image = cv::Mat(sourceImage.height(), sourceImage.width(), CV_8UC3, imageDataPointer).clone();
 
             // Reading all formats here; passing only the formats you use is faster and more reliable
             const auto linearResults = barcodeDetector.readLinearCodes(frame2d);
