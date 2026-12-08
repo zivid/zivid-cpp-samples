@@ -35,6 +35,7 @@ Checks: >
   -misc-const-correctness,
   -llvm-prefer-static-over-anonymous-namespace,
   -boost-use-ranges,
+  -portability-avoid-pragma-once,
   -portability-template-virtual-member-function,
   -cppcoreguidelines-avoid-do-while,
   -performance-enum-size,

@@ -27,14 +27,14 @@ namespace
 {
     std::string toLower(std::string str)
     {
-        std::transform(str.begin(), str.end(), str.begin(), [](unsigned char c) { return std::tolower(c); });
+        std::ranges::transform(str, str.begin(), [](unsigned char c) { return std::tolower(c); });
         return str;
     }
 
     bool contains(const std::vector<std::string> &vec, const std::vector<std::string> &values)
     {
-        return std::all_of(values.begin(), values.end(), [&](const std::string &value) {
-            return std::find(vec.begin(), vec.end(), toLower(value)) != vec.end();
+        return std::ranges::all_of(values, [&](const std::string &value) {
+            return std::ranges::find(vec, toLower(value)) != vec.end();
         });
     }
 

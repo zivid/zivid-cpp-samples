@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net$(NETCoreAppMaximumVersion)</TargetFramework>
+    <RootNamespace>Zivid.CAPI</RootNamespace>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ZividCAPILibDir Condition="'$(ZividCAPILibDir)' == ''">$(ZIVID_CAPI_LIB_DIR)</ZividCAPILibDir>
+    <ZividCoreCAPIFileName Condition="$([MSBuild]::IsOSPlatform('Windows'))">ZividCoreCAPI.dll</ZividCoreCAPIFileName>
+    <ZividCoreCAPIFileName Condition="!$([MSBuild]::IsOSPlatform('Windows'))">libZividCoreCAPI.so</ZividCoreCAPIFileName>
+    <ZividCoreCAPIPath>$(ZividCAPILibDir)/$(ZividCoreCAPIFileName)</ZividCoreCAPIPath>
+  </PropertyGroup>
+
+  <Target Name="RequireZividCAPILibDir" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(ZividCAPILibDir)' == ''" Text="Set ZIVID_CAPI_LIB_DIR (or the ZividCAPILibDir property) to the CMake build folder containing the ZividCoreCAPI library." />
+    <Error Condition="!Exists('$(ZividCoreCAPIPath)')" Text="'$(ZividCoreCAPIPath)' does not exist. Build the ZividCoreCAPI CMake target first." />
+  </Target>
+
+  <ItemGroup>
+    <None Include="$(ZividCoreCAPIPath)" CopyToOutputDirectory="PreserveNewest" Link="$(ZividCoreCAPIFileName)" Visible="false" />
+  </ItemGroup>
+
+</Project>

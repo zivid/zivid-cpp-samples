@@ -39,7 +39,7 @@ namespace
             initialized = true;
         }
 
-        struct pollfd pfd = { STDIN_FILENO, POLLIN, 0 };
+        struct pollfd pfd = { .fd = STDIN_FILENO, .events = POLLIN, .revents = 0 };
         int pollResult = poll(&pfd, 1, 0);
         if(pollResult > 0)
         {

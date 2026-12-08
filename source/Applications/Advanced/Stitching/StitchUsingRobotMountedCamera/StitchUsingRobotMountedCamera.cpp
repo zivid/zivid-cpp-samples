@@ -47,6 +47,7 @@ https://support.zivid.com/en/latest/camera/academy/applications/stitching.html
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 
+#include <algorithm>
 #include <filesystem>
 #include <iostream>
 #include <regex>
@@ -148,8 +149,8 @@ namespace
             throw std::runtime_error("Number of ZDF files and robot pose files do not match.");
         }
 
-        std::sort(zdfFilePaths.begin(), zdfFilePaths.end());
-        std::sort(poseFilePaths.begin(), poseFilePaths.end());
+        std::ranges::sort(zdfFilePaths);
+        std::ranges::sort(poseFilePaths);
     }
 
     Zivid::UnorganizedPointCloud stitchPointClouds(

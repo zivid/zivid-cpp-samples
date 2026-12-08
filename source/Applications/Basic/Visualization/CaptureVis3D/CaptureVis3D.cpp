@@ -1,5 +1,5 @@
 /*
-Capture point clouds, with color, from the Zivid camera, and visualize it.
+Capture point clouds, with color, from the Zivid camera, and visualize the point cloud and the 2D color image.
 
 For more information on visualization, check out this tutorial:
 https://support.zivid.com/en/latest/camera/academy/applications/visualization-tutorial.html
@@ -9,6 +9,36 @@ https://support.zivid.com/en/latest/camera/academy/applications/visualization-tu
 #include <Zivid/Zivid.h>
 
 #include <iostream>
+
+namespace
+{
+    void visualizePointCloud(const Zivid::Frame &frame)
+    {
+        std::cout << "Setting up visualization" << std::endl;
+        Zivid::Visualization::Visualizer visualizer;
+
+        std::cout << "Visualizing point cloud" << std::endl;
+        visualizer.showMaximized();
+        visualizer.show(frame);
+        visualizer.resetToFit();
+
+        std::cout << "Running visualizer. Blocking until window closes." << std::endl;
+        visualizer.run();
+    }
+
+    void visualizeColorImage(const Zivid::Frame2D &frame2D)
+    {
+        std::cout << "Setting up visualization" << std::endl;
+        Zivid::Visualization::Visualizer visualizer;
+
+        std::cout << "Visualizing 2D color image" << std::endl;
+        visualizer.showMaximized();
+        visualizer.show(frame2D);
+
+        std::cout << "Running visualizer. Blocking until window closes." << std::endl;
+        visualizer.run();
+    }
+} // namespace
 
 int main()
 {
@@ -29,16 +59,14 @@ int main()
         std::cout << "Capturing frame" << std::endl;
         const auto frame = camera.capture2D3D(settings);
 
-        std::cout << "Setting up visualization" << std::endl;
-        Zivid::Visualization::Visualizer visualizer;
+        visualizePointCloud(frame);
 
-        std::cout << "Visualizing point cloud" << std::endl;
-        visualizer.showMaximized();
-        visualizer.show(frame);
-        visualizer.resetToFit();
-
-        std::cout << "Running visualizer. Blocking until window closes." << std::endl;
-        visualizer.run();
+        const auto frame2D = frame.frame2D();
+        if(!frame2D.has_value())
+        {
+            throw std::runtime_error("Captured frame does not contain a 2D image.");
+        }
+        visualizeColorImage(frame2D.value());
     }
     catch(const std::exception &e)
     {

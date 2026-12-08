@@ -57,10 +57,10 @@ namespace
         }
 
         return ConnectOptions{
-            useSerialNumber ? std::optional{ serialNumber } : std::nullopt,
-            useIpAddress ? std::optional{ ipAddress } : std::nullopt,
-            useHostname ? std::optional{ hostname } : std::nullopt,
-            allCameras,
+            .serialNumber = useSerialNumber ? std::optional{ serialNumber } : std::nullopt,
+            .ipAddress = useIpAddress ? std::optional{ ipAddress } : std::nullopt,
+            .hostname = useHostname ? std::optional{ hostname } : std::nullopt,
+            .allCameras = allCameras,
         };
     }
 
