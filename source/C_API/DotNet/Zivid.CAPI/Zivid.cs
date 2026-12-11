@@ -93,13 +93,38 @@ namespace Zivid.CAPI
         public Frame LoadFrame(string filePath) =>
             new Frame(this, Native.Call((ref IntPtr error) => NativeMethods.FrameLoad(Handle, filePath, ref error)));
 
+        public ComputeBackend ComputeBackend
+        {
+            get
+            {
+                var backend = default(ComputeBackend);
+                Native.CallBool((ref IntPtr error) => NativeMethods.ApplicationComputeBackend(Handle, out backend, ref error));
+                if (!Enum.IsDefined(backend))
+                {
+                    throw new InvalidOperationException($"Zivid C API returned unknown compute backend {(int)backend}");
+                }
+                return backend;
+            }
+        }
+
+        /// <summary>The SDK's own stream or queue. It is owned by the SDK and lives as long as the application.</summary>
+        public StreamOrQueue SdkStreamOrQueue
+        {
+            get
+            {
+                var handle = IntPtr.Zero;
+                Native.CallBool((ref IntPtr error) => NativeMethods.ApplicationSdkStreamOrQueue(Handle, out handle, ref error));
+                return new StreamOrQueue(handle);
+            }
+        }
+
         public void Dispose()
         {
             var liveChildren = Handle.LiveChildren;
             if (liveChildren != 0)
             {
                 throw new InvalidOperationException(
-                    $"Cannot dispose the Zivid application while {liveChildren} cameras, frames, 2D frames or point clouds " +
+                    $"Cannot dispose the Zivid application while {liveChildren} cameras, frames, 2D frames, point clouds or device tensors " +
                     "created from it are not disposed. Dispose them first.");
             }
             Handle.Dispose();
@@ -168,14 +193,20 @@ namespace Zivid.CAPI
     public sealed class Frame2D : IDisposable
     {
         private readonly Frame2DHandle _handle;
+        private readonly ApplicationHandle _application;
 
         internal Frame2D(ApplicationHandle application, IntPtr handle)
         {
             _handle = new Frame2DHandle(handle, application);
+            _application = application;
         }
 
         public Image ImageRGBA_SRGB() =>
             new Image(Native.Call((ref IntPtr error) => NativeMethods.Frame2DImageRGBASRGB(_handle, ref error)));
+
+        public DeviceTensor DeviceImageRGBA_SRGB(StreamOrQueue streamOrQueue) =>
+            new DeviceTensor(_application, Native.Call((ref IntPtr error) =>
+                NativeMethods.Frame2DDeviceImageRGBASRGB(_handle, streamOrQueue.Handle, ref error)));
 
         public void Dispose() => _handle.Dispose();
     }
@@ -231,10 +262,12 @@ namespace Zivid.CAPI
     public sealed class PointCloud : IDisposable
     {
         private readonly PointCloudHandle _handle;
+        private readonly ApplicationHandle _application;
 
         internal PointCloud(ApplicationHandle application, IntPtr handle)
         {
             _handle = new PointCloudHandle(handle, application);
+            _application = application;
             nuint width = 0;
             nuint height = 0;
             Native.CallBool((ref IntPtr error) => NativeMethods.PointCloudSize(_handle, out width, out height, ref error));
@@ -257,6 +290,18 @@ namespace Zivid.CAPI
         public unsafe ColorRGBA[,] CopyColorsRGBA_SRGB() =>
             Native.CopyArray<ColorRGBA>(Height, Width, (ColorRGBA* destination, nuint count, ref IntPtr error) =>
                 NativeMethods.PointCloudCopyColorsRGBASRGB(_handle, destination, count, ref error));
+
+        public DeviceTensor DevicePointsXYZ(StreamOrQueue streamOrQueue) =>
+            new DeviceTensor(_application, Native.Call((ref IntPtr error) =>
+                NativeMethods.PointCloudDevicePointsXYZ(_handle, streamOrQueue.Handle, ref error)));
+
+        public DeviceTensor DevicePointsZ(StreamOrQueue streamOrQueue) =>
+            new DeviceTensor(_application, Native.Call((ref IntPtr error) =>
+                NativeMethods.PointCloudDevicePointsZ(_handle, streamOrQueue.Handle, ref error)));
+
+        public DeviceTensor DeviceColorsRGBA_SRGB(StreamOrQueue streamOrQueue) =>
+            new DeviceTensor(_application, Native.Call((ref IntPtr error) =>
+                NativeMethods.PointCloudDeviceColorsRGBASRGB(_handle, streamOrQueue.Handle, ref error)));
 
         public void Dispose() => _handle.Dispose();
     }

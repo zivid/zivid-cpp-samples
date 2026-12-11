@@ -10,8 +10,8 @@ consumer such as PyTorch (torch.from_dlpack), CuPy, or JAX would import the resu
 processing. The DeviceArray is kept alive by the tensor's manager context and released only when the tensor's deleter is
 invoked, so the GPU memory stays valid for as long as the consumer holds the tensor.
 
-To use this sample, you need CUDA installed and the DLPack headers available (see https://github.com/dmlc/dlpack).
-Point DLPACK_INCLUDE_DIR at the directory containing dlpack/dlpack.h when configuring CMake.
+To use this sample, you need CUDA installed. The DLPack header (https://github.com/dmlc/dlpack) is included with the
+samples, in 3rd-party/dlpack.
  */
 
 #include <Zivid/Application.h>
