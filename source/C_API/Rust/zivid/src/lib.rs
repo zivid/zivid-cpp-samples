@@ -7,6 +7,7 @@
 #![allow(non_camel_case_types)]
 
 mod array2d;
+pub mod dlpack;
 mod ffi;
 
 pub use array2d::Array2D;

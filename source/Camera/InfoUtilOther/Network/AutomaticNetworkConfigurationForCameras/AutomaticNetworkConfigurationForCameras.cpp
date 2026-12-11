@@ -197,8 +197,9 @@ int main(int argc, char **argv)
             }
             catch(const std::exception &e)
             {
-                std::cerr << "Error when configuring camera: " << camera.networkConfiguration() << " " << e.what()
+                std::cerr << "Error when configuring camera: " << camera.info().serialNumber() << " " << e.what()
                           << std::endl;
+                return EXIT_FAILURE;
             }
         }
 
@@ -216,6 +217,7 @@ int main(int argc, char **argv)
             {
                 std::cerr << "Error when reading Ethernet link speed for camera: " << camera.info().serialNumber()
                           << " " << e.what() << std::endl;
+                return EXIT_FAILURE;
             }
         }
     }

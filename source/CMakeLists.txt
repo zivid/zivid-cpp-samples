@@ -25,7 +25,6 @@ option(USE_GENTL "Enable samples which depend on GenTL" OFF)
 option(USE_HALCON "Enable samples which depend on Halcon" OFF)
 option(USE_CUDA "Enable samples which depend on CUDA" OFF)
 option(USE_OPENCV_CUDA "Enable samples which depend on OpenCV CUDA extensions" OFF)
-option(USE_DLPACK "Enable samples which depend on DLPack headers" OFF)
 option(USE_C_API "Enable the C API library and the sample that uses it" ON)
 
 set(SAMPLES
@@ -152,6 +151,7 @@ set(Visualization_DEPENDING
     StitchViaLocalPointCloudRegistration
     StitchUsingRobotMountedCamera
 )
+set(DLPack_DEPENDING CaptureAndConvertToDlpackTensorOnCuda)
 set(Clipp_DEPENDING
     AutomaticNetworkConfigurationForCameras
     CameraUserData
@@ -193,7 +193,6 @@ set(CUDA_DEPENDING
     CaptureAndConvertImageWithOpenCVOnCuda
     CaptureAndConvertToDlpackTensorOnCuda
 )
-set(DLPACK_DEPENDING CaptureAndConvertToDlpackTensorOnCuda)
 
 find_package(Zivid ${ZIVID_VERSION} COMPONENTS Core REQUIRED)
 find_package(Threads REQUIRED)
@@ -316,22 +315,6 @@ else()
     disable_samples("CUDA")
 endif()
 
-if(USE_DLPACK)
-    set(DLPACK_INCLUDE_DIR
-        ""
-        CACHE PATH
-        "Path to the root include directory of your DLPack installation (the folder containing dlpack/dlpack.h)"
-    )
-    if(NOT DLPACK_INCLUDE_DIR OR NOT EXISTS "${DLPACK_INCLUDE_DIR}/dlpack/dlpack.h")
-        message(
-            FATAL_ERROR
-            "Please point DLPACK_INCLUDE_DIR to the root include directory of your DLPack installation (the folder containing dlpack/dlpack.h), or disable the DLPack samples (-DUSE_DLPACK=OFF)."
-        )
-    endif()
-else()
-    disable_samples("DLPACK")
-endif()
-
 message(STATUS "All samples: ${SAMPLES}")
 
 if(WIN32)
@@ -399,8 +382,8 @@ foreach(SAMPLE ${SAMPLES})
         target_link_libraries(${SAMPLE_NAME} CUDA::cudart_static)
     endif()
 
-    if(${SAMPLE_NAME} IN_LIST DLPACK_DEPENDING)
-        target_include_directories(${SAMPLE_NAME} SYSTEM PRIVATE ${DLPACK_INCLUDE_DIR})
+    if(${SAMPLE_NAME} IN_LIST DLPack_DEPENDING)
+        target_include_directories(${SAMPLE_NAME} SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/3rd-party/dlpack/include)
     endif()
 
     if(${SAMPLE_NAME} IN_LIST Halcon_DEPENDING)

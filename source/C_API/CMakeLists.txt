@@ -2,7 +2,12 @@ enable_language(C)
 
 include(GenerateExportHeader)
 
-add_library(ZividCoreCAPI SHARED ZividCoreCAPI/ZividCoreCAPI.cpp)
+add_library(
+    ZividCoreCAPI
+    SHARED
+    ZividCoreCAPI/ZividCoreCAPI.cpp
+    ZividCoreCAPI/ZividCoreCAPIDLPack.cpp
+)
 set_target_properties(
     ZividCoreCAPI
     PROPERTIES
@@ -22,7 +27,10 @@ target_include_directories(
         ${CMAKE_CURRENT_SOURCE_DIR}/ZividCoreCAPI/include/public
         ${CMAKE_CURRENT_BINARY_DIR}/include
 )
+target_include_directories(ZividCoreCAPI PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ZividCoreCAPI/include/private)
 target_link_libraries(ZividCoreCAPI PRIVATE Zivid::Core)
+target_include_directories(ZividCoreCAPI SYSTEM PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../3rd-party/dlpack/include)
+target_link_libraries(ZividCoreCAPI PRIVATE ${CMAKE_DL_LIBS})
 if(
     WARNINGS
     AND "${CMAKE_CXX_COMPILER_ID}"
