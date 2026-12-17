@@ -15,6 +15,7 @@ https://support.zivid.com/en/latest/camera/getting-started/software-installation
 
 #include <Zivid/Zivid.h>
 #include <clipp.h>
+#include <exception>
 #include <iostream>
 #include <map>
 #include <stdexcept>
@@ -195,10 +196,10 @@ int main(int argc, char **argv)
                               << std::endl;
                 }
             }
-            catch(const std::exception &e)
+            catch(const std::exception &)
             {
-                std::cerr << "Error when configuring camera: " << camera.networkConfiguration() << " " << e.what()
-                          << std::endl;
+                std::throw_with_nested(
+                    std::runtime_error("Failed to configure camera " + camera.info().serialNumber().toString()));
             }
         }
 
@@ -212,16 +213,17 @@ int main(int argc, char **argv)
                     printCameraSideEthernetLinkSpeed(camera);
                 }
             }
-            catch(const std::exception &e)
+            catch(const std::exception &)
             {
-                std::cerr << "Error when reading Ethernet link speed for camera: " << camera.info().serialNumber()
-                          << " " << e.what() << std::endl;
+                std::throw_with_nested(
+                    std::runtime_error(
+                        "Failed to read Ethernet link speed for camera " + camera.info().serialNumber().toString()));
             }
         }
     }
     catch(const std::exception &e)
     {
-        std::cerr << "Error: " << e.what() << std::endl;
+        std::cerr << "Error: " << Zivid::toString(e) << std::endl;
         std::cout << "Press enter to exit." << std::endl;
         std::cin.get();
         return EXIT_FAILURE;
