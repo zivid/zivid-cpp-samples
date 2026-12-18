@@ -18,6 +18,7 @@ https://support.zivid.com/en/latest/camera/getting-started/software-installation
 #include <exception>
 #include <iostream>
 #include <map>
+#include <set>
 #include <stdexcept>
 #include <string>
 
@@ -140,6 +141,7 @@ int main(int argc, char **argv)
         }
 
         std::map<std::string, std::vector<Zivid::Camera>> localInterfaceIpToCameras;
+        std::set<std::string> failedCameraSerialNumbers;
 
         for(auto &camera : cameras)
         {
@@ -196,10 +198,11 @@ int main(int argc, char **argv)
                               << std::endl;
                 }
             }
-            catch(const std::exception &)
+            catch(const std::exception &e)
             {
-                std::throw_with_nested(
-                    std::runtime_error("Failed to configure camera " + camera.info().serialNumber().toString()));
+                std::cerr << "Failed to configure camera " << camera.info().serialNumber() << ": " << Zivid::toString(e)
+                          << std::endl;
+                failedCameraSerialNumbers.insert(camera.info().serialNumber().toString());
             }
         }
 
@@ -213,12 +216,18 @@ int main(int argc, char **argv)
                     printCameraSideEthernetLinkSpeed(camera);
                 }
             }
-            catch(const std::exception &)
+            catch(const std::exception &e)
             {
-                std::throw_with_nested(
-                    std::runtime_error(
-                        "Failed to read Ethernet link speed for camera " + camera.info().serialNumber().toString()));
+                std::cerr << "Failed to read Ethernet link speed for camera " << camera.info().serialNumber() << ": "
+                          << Zivid::toString(e) << std::endl;
+                failedCameraSerialNumbers.insert(camera.info().serialNumber().toString());
             }
+        }
+
+        if(!failedCameraSerialNumbers.empty())
+        {
+            throw std::runtime_error(
+                std::to_string(failedCameraSerialNumbers.size()) + " camera(s) failed, see the errors above");
         }
     }
     catch(const std::exception &e)
